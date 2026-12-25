@@ -14,7 +14,7 @@ export const site = {
     "Portfolio of Adela Falcon — design and art direction, between sketchbook, studio and screen.",
   email: "hello@example.com",
   url: "https://example.com",
-  basedIn: "Your city",
+  basedIn: "Zaragoza / Stuttgart",
   adjectives: ["creative", "curious", "thoughtful", "bold", "playful", "empathetic", "confident", "tactile"],
   services: ["Capsule & collection design", "Pattern cutting & toiles", "Textile & print design", "Art direction & styling", "Visual identity"],
   tools: ["Pencil, marker, scissors", "Clo3D", "Illustrator & Photoshop", "Figma", "A very old sewing machine"],
