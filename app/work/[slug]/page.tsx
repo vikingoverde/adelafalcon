@@ -127,10 +127,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
   return (
     <article className="sheet pt-28 md:pt-36">
-      <h1 className="sr-only">{p.title}</h1>
-
-      {/* Title card */}
-      <Credits axis="52%" mobileAxis="0%" rows={[{ values: [p.tagline ?? p.role, `${p.title} ${p.year}`] }]} />
+      {/* Title card: the project title, with its tagline as a plain-text subtitle. */}
+      <header className="grid md:grid-cols-[52%_minmax(0,1fr)] md:gap-x-5">
+        <div className="md:col-start-2">
+          <h1 className="text-[clamp(1.6rem,3vw,2.75rem)] uppercase leading-[1.05]">{p.title}</h1>
+          {p.tagline && <p className="mt-4 max-w-[46ch] text-body font-normal">{p.tagline}</p>}
+        </div>
+      </header>
 
       {/*
         Credits + cover. Tall (portrait) covers sit beside the credits on desktop, lined up with
