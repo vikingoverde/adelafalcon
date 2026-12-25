@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           axis={coverIsPortrait ? "42%" : "22%"}
           rows={[
             { label: "Project", values: formatCounter(index + 1, total) },
-            { label: "Role", values: p.role.split(/,\s*/) },
+            { label: "Disciplines", values: p.role.split(/,\s*/) },
             ...(p.client ? [{ label: "Client", values: p.client }] : []),
             { label: "Year", values: String(p.year) },
             { label: "Tags", values: p.tags },
