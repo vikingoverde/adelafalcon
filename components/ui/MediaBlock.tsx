@@ -81,7 +81,7 @@ export function MediaBlock({ block, projectTitle }: { block: ResolvedMediaBlock;
       );
     }
     case "row": {
-      const cols = { 2: "grid-cols-2 md:max-w-[40rem]", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4" }[block.columns ?? 3] ?? "grid-cols-3";
+      const cols = { 2: "grid-cols-2 md:max-w-[40rem]", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4", 5: "grid-cols-3 sm:grid-cols-5" }[block.columns ?? 3] ?? "grid-cols-3";
       const n = block.columns ?? 3;
       return (
         <div className={`grid gap-2 md:gap-4 ${cols}`}>
