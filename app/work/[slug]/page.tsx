@@ -42,7 +42,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   // so a portrait image never runs off the screen or gets cropped.
   const coverRatio = p.coverImage.width / p.coverImage.height;
   // Tall and near-square covers sit beside the credits; wide ones span the page below them.
-  const coverIsPortrait = coverRatio < 1.2;
+  // Cut-out objects always sit beside the credits too, at object size.
+  const coverIsPortrait = coverRatio < 1.2 || !!p.coverCutout;
   // Same for the process strip: landscape galleries (spreads, mockups) get a 4:3 frame.
   const galleryIsLandscape = (p.galleryImages[0]?.width ?? 0) > (p.galleryImages[0]?.height ?? 1);
 
@@ -182,7 +183,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         <div className={coverIsPortrait ? "mt-16 md:mt-16" : "mt-16 md:mt-24"}>
           <div
             className={coverIsPortrait ? "mx-auto md:mx-0" : "mx-auto"}
-            style={{ maxWidth: coverIsPortrait ? `min(100%, calc(85vh * ${coverRatio.toFixed(4)}))` : undefined }}
+            style={{ maxWidth: coverIsPortrait ? `min(100%, calc(85vh * ${coverRatio.toFixed(4)})${p.coverCutout ? ", 34rem" : ""})` : undefined }}
           >
             <Photo
               image={p.coverImage}
