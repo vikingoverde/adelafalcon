@@ -70,8 +70,6 @@ export type ProjectFrontmatter = {
   coverCutout?: boolean;
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
   reel?: (GalleryItem & { fit?: "contain" })[];
-  /** Discipline → section heading it links to on the project page, e.g. { "E-commerce": "Global e-commerce marketing" }. */
-  disciplineLinks?: Record<string, string>;
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -165,10 +163,6 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
-    disciplineLinks:
-      data.disciplineLinks && typeof data.disciplineLinks === "object"
-        ? Object.fromEntries(Object.entries(data.disciplineLinks as Record<string, unknown>).map(([k, v]) => [k, String(v)]))
-        : undefined,
     coverCutout: data.coverCutout === true,
     reel: Array.isArray(data.reel)
       ? (data.reel as Record<string, unknown>[]).map((r, i) => {
@@ -268,12 +262,4 @@ export function toCard(p: Project, galleryCount = 3): ProjectCard {
   };
 }
 
-/** URL-safe id for a section heading: "Global e-commerce marketing" → "global-e-commerce-marketing". */
-export function sectionId(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+export { sectionId } from "./section-id";

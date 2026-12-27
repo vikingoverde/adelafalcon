@@ -1,9 +1,11 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { sectionId } from "@/lib/section-id";
 import { tuyaText } from "./tuya-font";
 
 /**
  * Sets chosen words (a project's `displayWords`, e.g. Preludio / Interludio / Coda) in Tuya
- * wherever they appear inside `children`, in capitals at the size of the surrounding text.
+ * wherever they appear inside `children`, in capitals at the size of the surrounding text, each
+ * linking to the section headed by that word.
  */
 export function withDisplayWords(children: ReactNode, words: readonly string[] | undefined): ReactNode {
   if (!words?.length) return children;
@@ -14,9 +16,14 @@ export function withDisplayWords(children: ReactNode, words: readonly string[] |
       if (parts.length === 1) return node;
       return parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className={`${tuyaText} uppercase`}>
+          // Each display word is also a link down to its own section (## Preludio → #preludio).
+          <a
+            key={i}
+            href={`#${sectionId(part)}`}
+            className={`${tuyaText} uppercase underline decoration-1 underline-offset-4 hover:decoration-2`}
+          >
             {part}
-          </span>
+          </a>
         ) : (
           part
         ),

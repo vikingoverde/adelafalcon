@@ -52,17 +52,6 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
    */
   const words = p.displayWords;
   const headingId = (children: ReactNode) => (typeof children === "string" ? sectionId(children) : undefined);
-  // Each discipline links down to the section that shows it, when the project maps one.
-  const disciplines = p.role.split(/,\s*/).map((d) => {
-    const target = p.disciplineLinks?.[d];
-    return target ? (
-      <a key={d} href={`#${sectionId(target)}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">
-        {d}
-      </a>
-    ) : (
-      d
-    );
-  });
   const components = {
     h2: ({ children }: { children?: ReactNode }) =>
       isDisplayWord(children, words) ? (
@@ -171,7 +160,20 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           axis={coverIsPortrait ? "42%" : "22%"}
           rows={[
             { label: "Project", values: formatCounter(index + 1, total) },
-            { label: "Disciplines", values: disciplines },
+            { label: "Disciplines", values: p.role.split(/,\s*/) },
+            // Index of the book's layers (the project's display words), each linking to its section.
+            ...(words?.length
+              ? [
+                  {
+                    label: "Index",
+                    values: words.map((w) => (
+                      <a key={w} href={`#${sectionId(w)}`} className={`${tuyaText} underline decoration-1 underline-offset-4 hover:decoration-2`}>
+                        {w}
+                      </a>
+                    )),
+                  },
+                ]
+              : []),
             ...(p.client ? [{ label: "Client", values: p.client }] : []),
             { label: "Year", values: String(p.year) },
           ]}
