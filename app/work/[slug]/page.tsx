@@ -9,7 +9,7 @@ import { isDisplayWord, withDisplayWords } from "@/components/ui/DisplayWords";
 import { Photo } from "@/components/ui/Photo";
 import { tuyaText } from "@/components/ui/tuya-font";
 import { TypeSpecimen } from "@/components/ui/TypeSpecimen";
-import { getProject, getProjects } from "@/lib/projects";
+import { getProject, getProjects, sectionId } from "@/lib/projects";
 import { formatCounter, pad2, site } from "@/lib/site";
 
 type Params = { slug: string };
@@ -51,13 +51,25 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
    * grid: `## Headings` sit right-aligned in the label column, everything else to the right.
    */
   const words = p.displayWords;
+  const headingId = (children: ReactNode) => (typeof children === "string" ? sectionId(children) : undefined);
+  // Each discipline links down to the section that shows it, when the project maps one.
+  const disciplines = p.role.split(/,\s*/).map((d) => {
+    const target = p.disciplineLinks?.[d];
+    return target ? (
+      <a key={d} href={`#${sectionId(target)}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+        {d}
+      </a>
+    ) : (
+      d
+    );
+  });
   const components = {
     h2: ({ children }: { children?: ReactNode }) =>
       isDisplayWord(children, words) ? (
         // A display word (e.g. Preludio) as a section label: same small capitals as the other labels, in Tuya.
-        <h2 className={`${tuyaText} pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right`}>{children}</h2>
+        <h2 id={headingId(children)} className={`${tuyaText} scroll-mt-24 pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right`}>{children}</h2>
       ) : (
-        <h2 className="pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right">{children}</h2>
+        <h2 id={headingId(children)} className="scroll-mt-24 pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right">{children}</h2>
       ),
     p: ({ children }: { children?: ReactNode }) => (
       <p className="max-w-[58ch] text-body font-normal md:col-start-2">{withDisplayWords(children, words)}</p>
@@ -159,7 +171,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           axis={coverIsPortrait ? "42%" : "22%"}
           rows={[
             { label: "Project", values: formatCounter(index + 1, total) },
-            { label: "Disciplines", values: p.role.split(/,\s*/) },
+            { label: "Disciplines", values: disciplines },
             ...(p.client ? [{ label: "Client", values: p.client }] : []),
             { label: "Year", values: String(p.year) },
           ]}
