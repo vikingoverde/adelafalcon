@@ -66,6 +66,8 @@ export type ProjectFrontmatter = {
   tagline?: string;
   /** Lower comes first. Falls back to newest year first. */
   order?: number;
+  /** The cover is a cut-out with a transparent background: always shown whole. */
+  coverCutout?: boolean;
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
   reel?: (GalleryItem & { fit?: "contain" })[];
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
@@ -161,6 +163,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
+    coverCutout: data.coverCutout === true,
     reel: Array.isArray(data.reel)
       ? (data.reel as Record<string, unknown>[]).map((r, i) => {
           if (typeof r.src !== "string") fail(file, `reel[${i}].src is missing`);

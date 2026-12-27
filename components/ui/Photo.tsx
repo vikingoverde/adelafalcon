@@ -10,14 +10,16 @@ type Props = {
   aspectClassName?: string;
   /** Black & white until hovered. */
   bw?: boolean;
+  /** A cut-out with a transparent background: shown whole, no backing colour, with a soft shadow. */
+  cutout?: boolean;
   className?: string;
 };
 
 /** next/image with blur placeholder, cropped to a frame. */
-export function Photo({ image, alt, sizes, priority, aspectClassName, bw = false, className = "" }: Props) {
+export function Photo({ image, alt, sizes, priority, aspectClassName, bw = false, cutout = false, className = "" }: Props) {
   return (
     <div
-      className={`group/photo relative overflow-hidden bg-paper-deep ${aspectClassName ?? ""} ${className}`}
+      className={`group/photo relative ${cutout ? "" : "overflow-hidden bg-paper-deep"} ${aspectClassName ?? ""} ${className}`}
       style={aspectClassName ? undefined : { aspectRatio: `${image.width} / ${image.height}` }}
     >
       <Image
@@ -26,9 +28,9 @@ export function Photo({ image, alt, sizes, priority, aspectClassName, bw = false
         fill
         sizes={sizes}
         priority={priority}
-        placeholder={image.blurDataURL ? "blur" : "empty"}
+        placeholder={cutout ? "empty" : image.blurDataURL ? "blur" : "empty"}
         blurDataURL={image.blurDataURL}
-        className={`object-cover ${bw ? "bw group-hover/photo:[filter:none]" : ""}`}
+        className={`${cutout ? "object-contain [filter:drop-shadow(0_1px_1px_rgba(30,30,28,0.2))_drop-shadow(0_8px_14px_rgba(30,30,28,0.12))]" : "object-cover"} ${bw ? "bw group-hover/photo:[filter:none]" : ""}`}
       />
     </div>
   );

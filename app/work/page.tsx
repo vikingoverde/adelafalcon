@@ -29,7 +29,7 @@ export default async function WorkPage() {
           >
             <div className="text-right text-micro">
               <div className="mb-3 ml-auto w-full md:hidden">
-                <Photo image={p.coverImage} alt="" aspectClassName="aspect-[4/5]" sizes="38vw" bw />
+                <Photo image={p.coverImage} alt="" aspectClassName="aspect-[4/5]" sizes="38vw" bw cutout={p.coverCutout} />
               </div>
               ({pad2(i + 1)}) {p.year}
               <br />
@@ -48,7 +48,7 @@ export default async function WorkPage() {
               </p>
             </div>
             <div aria-hidden="true" className="work-preview pointer-events-none absolute left-0 top-0 hidden w-[24%] md:block">
-              <Photo image={p.coverImage} alt="" aspectClassName="aspect-[4/5]" sizes="24vw" priority={i === 0} />
+              <Photo image={p.coverImage} alt="" aspectClassName="aspect-[4/5]" sizes="24vw" priority={i === 0} cutout={p.coverCutout} />
               <p className="mt-2 text-micro">
                 ({pad2(i + 1)}) {p.tagline ?? p.title}
               </p>

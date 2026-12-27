@@ -41,7 +41,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   // Covers are always shown whole. Tall ones are capped at ~85% of the screen height (and centred),
   // so a portrait image never runs off the screen or gets cropped.
   const coverRatio = p.coverImage.width / p.coverImage.height;
-  const coverIsPortrait = coverRatio < 1;
+  // Tall and near-square covers sit beside the credits; wide ones span the page below them.
+  const coverIsPortrait = coverRatio < 1.2;
   // Same for the process strip: landscape galleries (spreads, mockups) get a 4:3 frame.
   const galleryIsLandscape = (p.galleryImages[0]?.width ?? 0) > (p.galleryImages[0]?.height ?? 1);
 
@@ -175,6 +176,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               alt={p.coverAlt}
               sizes={coverIsPortrait ? "(min-width: 768px) 46vw, 100vw" : "(min-width: 1440px) 1392px, 100vw"}
               priority
+              cutout={p.coverCutout}
             />
           </div>
         </div>
