@@ -5,7 +5,9 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import type { ReactNode } from "react";
 import { Credits } from "@/components/ui/Credits";
 import { MediaBlock } from "@/components/ui/MediaBlock";
+import { isDisplayWord, withDisplayWords } from "@/components/ui/DisplayWords";
 import { Photo } from "@/components/ui/Photo";
+import { tuyaText } from "@/components/ui/tuya-font";
 import { TypeSpecimen } from "@/components/ui/TypeSpecimen";
 import { getProject, getProjects } from "@/lib/projects";
 import { formatCounter, pad2, site } from "@/lib/site";
@@ -47,16 +49,23 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
    * Components available inside the project's MDX file. The body is a two-column credits
    * grid: `## Headings` sit right-aligned in the label column, everything else to the right.
    */
+  const words = p.displayWords;
   const components = {
-    h2: ({ children }: { children?: ReactNode }) => (
-      <h2 className="pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right">{children}</h2>
+    h2: ({ children }: { children?: ReactNode }) =>
+      isDisplayWord(children, words) ? (
+        // A display word (e.g. Preludio) as a section label, in Tuya — large enough for a brush face to read.
+        <h2 className={`${tuyaText} pt-3 text-[2rem] leading-none md:col-start-1 md:-mt-1 md:pt-0 md:text-right md:text-[2.25rem]`}>{children}</h2>
+      ) : (
+        <h2 className="pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right">{children}</h2>
+      ),
+    p: ({ children }: { children?: ReactNode }) => (
+      <p className="max-w-[58ch] text-body font-normal md:col-start-2">{withDisplayWords(children, words)}</p>
     ),
-    p: ({ children }: { children?: ReactNode }) => <p className="max-w-[58ch] text-body font-normal md:col-start-2">{children}</p>,
     ul: ({ children }: { children?: ReactNode }) => (
       <ul className="flex max-w-[58ch] flex-col gap-2 text-body font-normal md:col-start-2">{children}</ul>
     ),
     li: ({ children }: { children?: ReactNode }) => (
-      <li className="relative pl-6 before:absolute before:left-0 before:content-['—']">{children}</li>
+      <li className="relative pl-6 before:absolute before:left-0 before:content-['—']">{withDisplayWords(children, words)}</li>
     ),
     a: ({ children, href }: { children?: ReactNode; href?: string }) => (
       <a href={href} className="underline underline-offset-4">
@@ -172,7 +181,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
       </div>
 
       <div className="mt-16 grid grid-cols-1 gap-y-4 md:mt-24 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5 md:gap-y-7">
-        <p className="max-w-[40ch] text-credit uppercase md:col-start-2">{p.summary}</p>
+        <p className="max-w-[40ch] text-credit uppercase md:col-start-2">{withDisplayWords(p.summary, words)}</p>
         <MDXRemote source={p.body} components={components} />
       </div>
 

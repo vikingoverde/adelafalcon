@@ -1,20 +1,13 @@
 "use client";
 
-import localFont from "next/font/local";
 import { useState } from "react";
-
-/**
- * Adela's typeface Tuya (app/fonts/Tuya-Regular.woff2, from her Tuya-Regular.otf), the
- * hand-painted lettering of El universo de Rosalía. It has 71 characters: A–Z, a–z, the
- * Spanish accents and ñ, and ¡ ¿ — no digits or punctuation, so samples use letters only.
- * Loaded only where this component is used.
- */
-const tuya = localFont({ src: "../../app/fonts/Tuya-Regular.woff2", display: "swap", preload: false });
+import { tuyaText } from "./tuya-font";
 
 const UPPER = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
 const LOWER = "abcdefghijklmnñopqrstuvwxyz";
 const EXTRAS = "ÁÉÍÓÚ áéíóú ¡ ¿";
 
+/** Live specimen of Adela’s typeface Tuya (see tuya-font.ts), with a type-tester. */
 export function TypeSpecimen() {
   const [text, setText] = useState("Escribe tu nombre");
 
@@ -22,7 +15,7 @@ export function TypeSpecimen() {
     <div className="pb-4 md:col-start-2">
       <p className="text-micro uppercase">Typeface — Tuya Regular · 71 characters</p>
 
-      <div className={tuya.className}>
+      <div className={tuyaText}>
         <p aria-hidden="true" className="mt-2 text-[clamp(4.5rem,11vw,9rem)] leading-none">
           Tuya
         </p>
@@ -49,7 +42,7 @@ export function TypeSpecimen() {
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
           maxLength={60}
-          className={`${tuya.className} mt-2 block w-full border-b border-red/40 bg-transparent pb-2 text-[clamp(2rem,5vw,3.75rem)] leading-tight text-red outline-none placeholder:text-red/40 focus:border-red`}
+          className={`${tuyaText} mt-2 block w-full border-b border-ink/30 bg-transparent pb-2 text-[clamp(2rem,5vw,3.75rem)] leading-tight outline-none placeholder:text-ink/40 focus:border-ink`}
           placeholder="Escribe aquí"
         />
       </label>
