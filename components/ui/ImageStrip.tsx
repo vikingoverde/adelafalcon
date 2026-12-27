@@ -11,6 +11,8 @@ export type StripItem = {
   alt: string;
   title: string;
   detail: string;
+  /** "contain": show the whole image (zoomed out) instead of cropping it to the frame. */
+  fit?: "contain";
 };
 
 /**
@@ -68,7 +70,7 @@ export function ImageStrip({ items, activeIndex = 1, label }: { items: StripItem
                   unoptimized={/\.gif$|\.anim\.webp$/i.test(item.image.src)}
                   placeholder={item.image.blurDataURL ? "blur" : "empty"}
                   blurDataURL={item.image.blurDataURL}
-                  className="strip-img object-cover"
+                  className={`strip-img ${item.fit === "contain" ? "object-contain p-[9%]" : "object-cover"}`}
                 />
               </span>
             </Link>

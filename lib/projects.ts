@@ -67,7 +67,7 @@ export type ProjectFrontmatter = {
   /** Lower comes first. Falls back to newest year first. */
   order?: number;
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
-  reel?: GalleryItem[];
+  reel?: (GalleryItem & { fit?: "contain" })[];
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -81,7 +81,7 @@ export type Project = ProjectFrontmatter & {
   body: string;
   coverImage: ImageData;
   galleryImages: (ImageData & { alt: string; caption?: string })[];
-  reelImages?: (ImageData & { alt: string; caption?: string })[];
+  reelImages?: (ImageData & { alt: string; caption?: string; fit?: "contain" })[];
   mediaBlocks: Record<string, ResolvedMediaBlock>;
 };
 
@@ -164,7 +164,12 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     reel: Array.isArray(data.reel)
       ? (data.reel as Record<string, unknown>[]).map((r, i) => {
           if (typeof r.src !== "string") fail(file, `reel[${i}].src is missing`);
-          return { src: r.src, alt: typeof r.alt === "string" ? r.alt : title, caption: typeof r.caption === "string" ? r.caption : undefined };
+          return {
+            src: r.src,
+            alt: typeof r.alt === "string" ? r.alt : title,
+            caption: typeof r.caption === "string" ? r.caption : undefined,
+            fit: r.fit === "contain" ? ("contain" as const) : undefined,
+          };
         })
       : undefined,
     media,
@@ -205,7 +210,7 @@ export const getProjects = cache(async (): Promise<Project[]> => {
         body: content,
         coverImage: getImage(fm.cover),
         galleryImages: fm.gallery.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption })),
-        reelImages: fm.reel?.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption })),
+        reelImages: fm.reel?.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption, fit: g.fit })),
         mediaBlocks: resolveMedia(fm.title, fm.media),
       } satisfies Project;
     }),
