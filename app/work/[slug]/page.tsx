@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Credits } from "@/components/ui/Credits";
 import { MediaBlock } from "@/components/ui/MediaBlock";
 import { Photo } from "@/components/ui/Photo";
+import { TypeSpecimen } from "@/components/ui/TypeSpecimen";
 import { getProject, getProjects } from "@/lib/projects";
 import { formatCounter, pad2, site } from "@/lib/site";
 
@@ -75,6 +76,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         </div>
       );
     },
+    /** Live specimen of Adela's typeface Tuya, with a type-tester. */
+    Specimen: () => <TypeSpecimen />,
     Palette: () => (
       <div className={`${full} grid gap-3 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5`}>
         <p className="pt-1 text-micro uppercase md:text-right">Palette</p>
