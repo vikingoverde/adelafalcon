@@ -4,6 +4,7 @@ import path from "node:path";
 import { cache } from "react";
 import matter from "gray-matter";
 import { getImage, type ImageData } from "./images";
+import type { LaptopSlide } from "@/components/ui/LaptopSlider";
 
 const DIR = path.join(process.cwd(), "content/projects");
 
@@ -68,10 +69,8 @@ export type ProjectFrontmatter = {
   order?: number;
   /** The cover is a cut-out with a transparent background: always shown whole. */
   coverCutout?: boolean;
-  /** Show `coverVideo` on a laptop that slides into the middle of the page as you scroll. */
-  coverDevice?: "laptop";
-  /** A short looping screen recording (public path, .mp4) for the laptop; `cover` is its poster. */
-  coverVideo?: string;
+  /** Laptops (screen recordings) shown in a scroll-driven slider at the top of the page. */
+  laptops?: LaptopSlide[];
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
   reel?: (GalleryItem & { fit?: "contain" })[];
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
@@ -168,8 +167,12 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
     coverCutout: data.coverCutout === true,
-    coverDevice: data.coverDevice === "laptop" ? "laptop" : undefined,
-    coverVideo: str("coverVideo", true),
+    laptops: Array.isArray(data.laptops)
+      ? (data.laptops as Record<string, unknown>[]).map((l) => {
+          const s = (k: string) => (typeof l[k] === "string" ? (l[k] as string) : undefined);
+          return { video: s("video"), poster: s("poster"), url: s("url"), tab: s("tab"), caption: s("caption"), alt: s("alt") };
+        })
+      : undefined,
     reel: Array.isArray(data.reel)
       ? (data.reel as Record<string, unknown>[]).map((r, i) => {
           if (typeof r.src !== "string") fail(file, `reel[${i}].src is missing`);
