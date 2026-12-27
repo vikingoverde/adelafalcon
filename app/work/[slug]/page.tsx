@@ -142,7 +142,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
       {/* Title card: the project title, with its tagline as a plain-text subtitle. */}
       <header className="grid md:grid-cols-[52%_minmax(0,1fr)] md:gap-x-5">
         <div className="md:col-start-2">
-          <h1 className="text-[clamp(1.6rem,3vw,2.75rem)] uppercase leading-[1.05]">{p.title}</h1>
+          <h1 className={`${p.titleInTuya ? tuyaText : ""} text-[clamp(1.6rem,3vw,2.75rem)] uppercase leading-[1.05]`}>{p.title}</h1>
           {p.tagline && <p className="mt-4 max-w-[46ch] text-body font-normal">{p.tagline}</p>}
         </div>
       </header>

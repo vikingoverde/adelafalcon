@@ -62,6 +62,8 @@ export type ProjectFrontmatter = {
   tagline?: string;
   /** Lower comes first. Falls back to newest year first. */
   order?: number;
+  /** Set the project's title in Adela's typeface Tuya (black capitals). */
+  titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
   displayWords?: string[];
   /** Optional per-section media, keyed by name (see MediaBlockInput). */
@@ -151,6 +153,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     tagline: str("tagline", true),
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
+    titleInTuya: data.titleInTuya === true,
     media,
   };
 }
