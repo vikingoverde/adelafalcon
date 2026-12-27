@@ -12,13 +12,13 @@ export default async function HomePage() {
 
   // Every cover and process image, in project order, each linking to its project.
   const items: StripItem[] = projects.flatMap((p) => [
-    { href: `/work/${p.slug}`, image: p.coverImage, alt: p.coverAlt, title: p.title, detail: `${p.tagline ?? p.role}, ${p.year}` },
+    { href: `/work/${p.slug}`, image: p.coverImage, alt: p.coverAlt, title: p.title, detail: p.coverReel ?? p.tagline ?? p.role },
     ...p.galleryImages.map((g) => ({
       href: `/work/${p.slug}`,
       image: g,
       alt: g.alt,
       title: p.title,
-      detail: `${g.caption ?? "process"}, ${p.year}`,
+      detail: g.reel ?? g.caption ?? "process",
     })),
   ]);
 

@@ -7,7 +7,13 @@ import { getImage, type ImageData } from "./images";
 
 const DIR = path.join(process.cwd(), "content/projects");
 
-export type GalleryItem = { src: string; alt: string; caption?: string };
+export type GalleryItem = {
+  src: string;
+  alt: string;
+  caption?: string;
+  /** Caption used in the home page reel instead of `caption`. */
+  reel?: string;
+};
 
 /**
  * Per-section media for a project page, placed in the MDX with `<Media name="…" />`.
@@ -62,6 +68,8 @@ export type ProjectFrontmatter = {
   tagline?: string;
   /** Lower comes first. Falls back to newest year first. */
   order?: number;
+  /** Caption for the cover in the home page reel (defaults to the tagline or role). */
+  coverReel?: string;
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -74,7 +82,7 @@ export type Project = ProjectFrontmatter & {
   slug: string;
   body: string;
   coverImage: ImageData;
-  galleryImages: (ImageData & { alt: string; caption?: string })[];
+  galleryImages: (ImageData & { alt: string; caption?: string; reel?: string })[];
   mediaBlocks: Record<string, ResolvedMediaBlock>;
 };
 
@@ -113,6 +121,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
       src: o.src,
       alt: typeof o.alt === "string" ? o.alt : `${title} — process image ${i + 1}`,
       caption: typeof o.caption === "string" ? o.caption : undefined,
+      reel: typeof o.reel === "string" ? o.reel : undefined,
     };
   });
 
@@ -154,6 +163,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
+    coverReel: str("coverReel", true),
     media,
   };
 }
@@ -191,7 +201,7 @@ export const getProjects = cache(async (): Promise<Project[]> => {
         slug: file.replace(/\.mdx$/, ""),
         body: content,
         coverImage: getImage(fm.cover),
-        galleryImages: fm.gallery.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption })),
+        galleryImages: fm.gallery.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption, reel: g.reel })),
         mediaBlocks: resolveMedia(fm.title, fm.media),
       } satisfies Project;
     }),
