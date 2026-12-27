@@ -93,11 +93,15 @@ export function MediaBlock({ block, projectTitle }: { block: ResolvedMediaBlock;
     }
     case "feature": {
       const [first, ...rest] = items;
+      // A cut-out main image is drawn a little smaller, with more air between it and the others.
+      const cutout = first?.kind === "image" && first.fit === "contain";
       return (
-        <div className="grid grid-cols-3 gap-2 md:grid-cols-[1.6fr_1fr] md:gap-4">
+        <div className={`grid grid-cols-3 gap-2 md:grid-cols-[1.6fr_1fr] md:gap-4 ${cutout ? "md:gap-x-12" : ""}`}>
           {first && (
-            <div className="col-span-3 md:col-span-1">
-              <Item item={first} aspect="aspect-square" sizes="(min-width: 768px) 38vw, 100vw" />
+            <div className={`col-span-3 md:col-span-1 ${cutout ? "md:sticky md:top-24 md:self-start" : ""}`}>
+              <div className={cutout ? "mx-auto w-[88%] md:w-[76%]" : undefined}>
+                <Item item={first} aspect="aspect-square" sizes="(min-width: 768px) 30vw, 90vw" />
+              </div>
             </div>
           )}
           <div className="col-span-3 grid grid-cols-3 gap-2 md:col-span-1 md:grid-cols-1 md:gap-4">
