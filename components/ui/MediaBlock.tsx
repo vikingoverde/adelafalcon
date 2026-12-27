@@ -23,7 +23,7 @@ function Item({
   return (
     <figure>
       {item.kind === "image" ? (
-        <div className={`relative overflow-hidden bg-paper-deep ${aspect}`} style={shape}>
+        <div className={`relative ${item.fit === "contain" ? "" : "overflow-hidden bg-paper-deep"} ${aspect}`} style={shape}>
           <Image
             src={item.image.src}
             alt={item.alt}
@@ -33,7 +33,12 @@ function Item({
             unoptimized={item.image.src.toLowerCase().endsWith(".gif")}
             placeholder={item.image.blurDataURL ? "blur" : "empty"}
             blurDataURL={item.image.blurDataURL}
-            className="object-cover"
+            className={
+              item.fit === "contain"
+                ? // A cut-out lies on the page like an object on a table.
+                  "object-contain [filter:drop-shadow(0_1px_1px_rgba(30,30,28,0.25))_drop-shadow(0_6px_10px_rgba(30,30,28,0.12))]"
+                : "object-cover"
+            }
           />
         </div>
       ) : item.kind === "video" ? (

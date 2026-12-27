@@ -19,7 +19,13 @@ export type GalleryItem = { src: string; alt: string; caption?: string };
  * Items without `src` render as labelled "to come" frames; `placeholders: n` adds n blank ones.
  */
 export type MediaLayout = "single" | "row" | "feature" | "video" | "book";
-export type MediaItemInput = { src?: string; alt?: string; caption?: string };
+export type MediaItemInput = {
+  src?: string;
+  alt?: string;
+  caption?: string;
+  /** "contain" shows the whole image inside its frame (for cut-outs with a transparent background). */
+  fit?: "cover" | "contain";
+};
 export type MediaBlockInput = {
   layout: MediaLayout;
   items?: MediaItemInput[];
@@ -33,7 +39,7 @@ export type MediaBlockInput = {
   ratio?: string;
 };
 export type ResolvedMediaItem =
-  | { kind: "image"; image: ImageData; alt: string; caption?: string }
+  | { kind: "image"; image: ImageData; alt: string; caption?: string; fit?: "cover" | "contain" }
   | { kind: "video"; src: string; alt: string; caption?: string }
   | { kind: "placeholder"; caption?: string };
 export type ResolvedMediaBlock = Omit<MediaBlockInput, "items" | "placeholders"> & { items: ResolvedMediaItem[] };
@@ -156,7 +162,7 @@ function resolveMedia(title: string, media: Record<string, MediaBlockInput> | un
       const alt = it.alt ?? `${title} — ${name} ${i + 1}`;
       return VIDEO_EXT.test(it.src)
         ? { kind: "video", src: it.src, alt, caption: it.caption }
-        : { kind: "image", image: getImage(it.src), alt, caption: it.caption };
+        : { kind: "image", image: getImage(it.src), alt, caption: it.caption, fit: it.fit };
     });
     for (let i = 0; i < (b.placeholders ?? 0); i++) items.push({ kind: "placeholder" });
     const { items: _items, placeholders: _p, ...rest } = b;
