@@ -162,7 +162,6 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             { label: "Disciplines", values: p.role.split(/,\s*/) },
             ...(p.client ? [{ label: "Client", values: p.client }] : []),
             { label: "Year", values: String(p.year) },
-            { label: "Tags", values: p.tags },
           ]}
         />
 
