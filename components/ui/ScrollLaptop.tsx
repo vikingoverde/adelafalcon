@@ -4,6 +4,40 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = { video: string; poster: string; label: string };
 
+/**
+ * A Chrome-style window bar (tab + address bar) above the recording, so the screen reads as a
+ * browser. Sized in container units (cqw) so it scales with the laptop.
+ */
+function BrowserBar() {
+  return (
+    <div aria-hidden="true" className="select-none font-sans text-[#1f1f1f]">
+      {/* Tab strip */}
+      <div className="flex h-[3.4cqw] items-end gap-[0.6cqw] bg-[#d3e3fd] px-[0.8cqw]">
+        <span className="mb-[0.5cqw] flex h-[2cqw] w-[2.6cqw] items-center justify-center rounded-full bg-[#c2d6f5] text-[1.1cqw]">⌄</span>
+        <div className="flex h-[2.8cqw] w-[21cqw] items-center gap-[0.7cqw] rounded-t-[0.8cqw] bg-white px-[0.9cqw]">
+          <span className="flex h-[1.5cqw] w-[1.5cqw] items-center justify-center rounded-[0.2cqw] bg-black text-[0.75cqw] font-bold leading-none text-white">
+            HB
+          </span>
+          <span className="flex-1 truncate text-[1.05cqw]">HUGO BOSS | Official Online Shop</span>
+          <span className="text-[1.1cqw] text-[#444]">×</span>
+        </div>
+        <span className="mb-[0.6cqw] text-[1.5cqw] text-[#444]">+</span>
+      </div>
+      {/* Toolbar */}
+      <div className="flex h-[3.2cqw] items-center gap-[1.4cqw] bg-white px-[1.2cqw] text-[1.35cqw] text-[#444]">
+        <span>←</span>
+        <span className="text-[#aaa]">→</span>
+        <span>↻</span>
+        <div className="flex h-[2.3cqw] flex-1 items-center rounded-full bg-[#eef2f8] px-[1.2cqw] text-[1.15cqw] text-[#1f1f1f]">
+          hugoboss.com/home
+        </div>
+        <span className="text-[1.2cqw]">☆</span>
+        <span className="h-[1.8cqw] w-[1.8cqw] rounded-full bg-[#c9a7a3]" />
+      </div>
+    </div>
+  );
+}
+
 /** A MacBook-style laptop drawn in CSS, playing a looping, muted screen recording. */
 function Laptop({ video, poster, label, play }: Props & { play: boolean }) {
   return (
@@ -12,9 +46,11 @@ function Laptop({ video, poster, label, play }: Props & { play: boolean }) {
       <div className="rounded-t-[clamp(10px,1.7vw,26px)] bg-[#c9c9cc] p-[2px] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
         <div className="relative rounded-t-[clamp(9px,1.6vw,24px)] bg-[#0b0b0c] px-[1.6%] pb-[1.9%] pt-[2.3%]">
           <span className="absolute left-1/2 top-[0.75%] h-[clamp(3px,0.35vw,6px)] w-[clamp(3px,0.35vw,6px)] -translate-x-1/2 rounded-full bg-[#1d2430] shadow-[inset_0_0_1px_rgba(120,150,200,0.8)]" />
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[2px] bg-black">
+          <div className="relative overflow-hidden rounded-[2px] bg-white [container-type:inline-size]">
+            <BrowserBar />
+            <div className="relative aspect-[1280/592] bg-black">
             <video
-              className="absolute inset-0 h-full w-full object-contain"
+              className="absolute inset-0 h-full w-full object-cover"
               src={video}
               poster={poster}
               aria-label={label}
@@ -24,6 +60,7 @@ function Laptop({ video, poster, label, play }: Props & { play: boolean }) {
               autoPlay={play}
               preload="metadata"
             />
+            </div>
             {/* faint glass reflection */}
             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_38%)]" />
           </div>
