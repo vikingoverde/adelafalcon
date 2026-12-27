@@ -11,16 +11,20 @@ export default async function HomePage() {
   const range = `${Math.min(...years)}—${Math.max(...years)}`;
 
   // Every cover and process image, in project order, each linking to its project.
-  const items: StripItem[] = projects.flatMap((p) => [
-    { href: `/work/${p.slug}`, image: p.coverImage, alt: p.coverAlt, title: p.title, detail: p.coverReel ?? p.tagline ?? p.role },
-    ...p.galleryImages.map((g) => ({
-      href: `/work/${p.slug}`,
-      image: g,
-      alt: g.alt,
-      title: p.title,
-      detail: g.reel ?? g.caption ?? "process",
-    })),
-  ]);
+  const items: StripItem[] = projects.flatMap((p): StripItem[] =>
+    p.reelImages
+      ? p.reelImages.map((r) => ({ href: `/work/${p.slug}`, image: r, alt: r.alt, title: p.title, detail: r.caption ?? p.role }))
+      : [
+          { href: `/work/${p.slug}`, image: p.coverImage, alt: p.coverAlt, title: p.title, detail: p.tagline ?? p.role },
+          ...p.galleryImages.map((g) => ({
+            href: `/work/${p.slug}`,
+            image: g,
+            alt: g.alt,
+            title: p.title,
+            detail: g.caption ?? "process",
+          })),
+        ],
+  );
 
   return (
     <>

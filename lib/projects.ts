@@ -11,8 +11,6 @@ export type GalleryItem = {
   src: string;
   alt: string;
   caption?: string;
-  /** Caption used in the home page reel instead of `caption`. */
-  reel?: string;
 };
 
 /**
@@ -68,8 +66,8 @@ export type ProjectFrontmatter = {
   tagline?: string;
   /** Lower comes first. Falls back to newest year first. */
   order?: number;
-  /** Caption for the cover in the home page reel (defaults to the tagline or role). */
-  coverReel?: string;
+  /** Images for the home page reel, in order. Defaults to the cover and gallery. */
+  reel?: GalleryItem[];
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -82,7 +80,8 @@ export type Project = ProjectFrontmatter & {
   slug: string;
   body: string;
   coverImage: ImageData;
-  galleryImages: (ImageData & { alt: string; caption?: string; reel?: string })[];
+  galleryImages: (ImageData & { alt: string; caption?: string })[];
+  reelImages?: (ImageData & { alt: string; caption?: string })[];
   mediaBlocks: Record<string, ResolvedMediaBlock>;
 };
 
@@ -121,7 +120,6 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
       src: o.src,
       alt: typeof o.alt === "string" ? o.alt : `${title} — process image ${i + 1}`,
       caption: typeof o.caption === "string" ? o.caption : undefined,
-      reel: typeof o.reel === "string" ? o.reel : undefined,
     };
   });
 
@@ -163,7 +161,12 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
-    coverReel: str("coverReel", true),
+    reel: Array.isArray(data.reel)
+      ? (data.reel as Record<string, unknown>[]).map((r, i) => {
+          if (typeof r.src !== "string") fail(file, `reel[${i}].src is missing`);
+          return { src: r.src, alt: typeof r.alt === "string" ? r.alt : title, caption: typeof r.caption === "string" ? r.caption : undefined };
+        })
+      : undefined,
     media,
   };
 }
@@ -201,7 +204,8 @@ export const getProjects = cache(async (): Promise<Project[]> => {
         slug: file.replace(/\.mdx$/, ""),
         body: content,
         coverImage: getImage(fm.cover),
-        galleryImages: fm.gallery.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption, reel: g.reel })),
+        galleryImages: fm.gallery.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption })),
+        reelImages: fm.reel?.map((g) => ({ ...getImage(g.src), alt: g.alt, caption: g.caption })),
         mediaBlocks: resolveMedia(fm.title, fm.media),
       } satisfies Project;
     }),

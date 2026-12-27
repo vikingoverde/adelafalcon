@@ -64,6 +64,8 @@ export function ImageStrip({ items, activeIndex = 1, label }: { items: StripItem
                   fill
                   sizes="(min-width: 768px) 20vw, 62vw"
                   priority={i < 4}
+                  // Animations (.gif / .anim.webp) are served as-is so they keep moving.
+                  unoptimized={/\.gif$|\.anim\.webp$/i.test(item.image.src)}
                   placeholder={item.image.blurDataURL ? "blur" : "empty"}
                   blurDataURL={item.image.blurDataURL}
                   className="strip-img object-cover"
