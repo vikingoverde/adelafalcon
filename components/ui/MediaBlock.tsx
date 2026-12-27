@@ -29,8 +29,8 @@ function Item({
             alt={item.alt}
             fill
             sizes={sizes}
-            // Animated GIFs are served as-is so they keep moving.
-            unoptimized={item.image.src.toLowerCase().endsWith(".gif")}
+            // Animations (.gif, or .anim.webp) are served as-is so they keep moving.
+            unoptimized={/\.gif$|\.anim\.webp$/i.test(item.image.src)}
             placeholder={item.image.blurDataURL ? "blur" : "empty"}
             blurDataURL={item.image.blurDataURL}
             className={
@@ -69,10 +69,17 @@ function Item({
 export function MediaBlock({ block, projectTitle }: { block: ResolvedMediaBlock; projectTitle: string }) {
   const { items } = block;
   switch (block.layout) {
-    case "single":
-      return items[0] ? (
-        <Item item={items[0]} aspect="aspect-[4/3]" sizes="(min-width: 768px) 62vw, 100vw" label={block.caption} />
-      ) : null;
+    case "single": {
+      const first = items[0];
+      if (!first) return null;
+      // A cut-out object (transparent background) reads better at object size than full column width.
+      const cutout = first.kind === "image" && first.fit === "contain";
+      return (
+        <div className={cutout ? "max-w-[30rem]" : undefined}>
+          <Item item={first} aspect="aspect-[4/3]" sizes={cutout ? "(min-width: 768px) 30rem, 100vw" : "(min-width: 768px) 62vw, 100vw"} label={block.caption} />
+        </div>
+      );
+    }
     case "row": {
       const cols = { 2: "grid-cols-2 md:max-w-[40rem]", 3: "grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4" }[block.columns ?? 3] ?? "grid-cols-3";
       const n = block.columns ?? 3;
