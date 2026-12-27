@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Credits } from "@/components/ui/Credits";
 import { MediaBlock } from "@/components/ui/MediaBlock";
 import { isDisplayWord, withDisplayWords } from "@/components/ui/DisplayWords";
+import { LaptopMockup } from "@/components/ui/LaptopMockup";
 import { Photo } from "@/components/ui/Photo";
 import { tuyaText } from "@/components/ui/tuya-font";
 import { TypeSpecimen } from "@/components/ui/TypeSpecimen";
@@ -43,7 +44,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const coverRatio = p.coverImage.width / p.coverImage.height;
   // Tall and near-square covers sit beside the credits; wide ones span the page below them.
   // Cut-out objects always sit beside the credits too, at object size.
-  const coverIsPortrait = coverRatio < 1.2 || !!p.coverCutout;
+  const coverIsPortrait = coverRatio < 1.2 || !!p.coverCutout || p.coverDevice === "laptop";
   // Same for the process strip: landscape galleries (spreads, mockups) get a 4:3 frame.
   const galleryIsLandscape = (p.galleryImages[0]?.width ?? 0) > (p.galleryImages[0]?.height ?? 1);
 
@@ -181,6 +182,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         />
 
         <div className={coverIsPortrait ? "mt-16 md:mt-16" : "mt-16 md:mt-24"}>
+          {p.coverDevice === "laptop" ? (
+            // Runs to the page edge on the right, like a laptop pushed half off the table.
+            <div className="-mr-4 md:-mr-6">
+              <LaptopMockup image={p.coverImage} alt={p.coverAlt} priority />
+            </div>
+          ) : (
           <div
             className={coverIsPortrait ? "mx-auto md:mx-0" : "mx-auto"}
             style={{ maxWidth: coverIsPortrait ? `min(100%, calc(85vh * ${coverRatio.toFixed(4)})${p.coverCutout ? ", 34rem" : ""})` : undefined }}
@@ -193,6 +200,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               cutout={p.coverCutout}
             />
           </div>
+          )}
         </div>
       </div>
 
