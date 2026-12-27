@@ -53,8 +53,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const components = {
     h2: ({ children }: { children?: ReactNode }) =>
       isDisplayWord(children, words) ? (
-        // A display word (e.g. Preludio) as a section label, in Tuya — large enough for a brush face to read.
-        <h2 className={`${tuyaText} pt-3 text-[2rem] leading-none md:col-start-1 md:-mt-1 md:pt-0 md:text-right md:text-[2.25rem]`}>{children}</h2>
+        // A display word (e.g. Preludio) as a section label: same small capitals as the other labels, in Tuya.
+        <h2 className={`${tuyaText} pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right`}>{children}</h2>
       ) : (
         <h2 className="pt-4 text-micro uppercase md:col-start-1 md:pt-1 md:text-right">{children}</h2>
       ),

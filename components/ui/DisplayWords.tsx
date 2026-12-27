@@ -3,7 +3,7 @@ import { tuyaText } from "./tuya-font";
 
 /**
  * Sets chosen words (a project's `displayWords`, e.g. Preludio / Interludio / Coda) in Tuya
- * wherever they appear inside `children`, a little larger than the surrounding text.
+ * wherever they appear inside `children`, in capitals at the size of the surrounding text.
  */
 export function withDisplayWords(children: ReactNode, words: readonly string[] | undefined): ReactNode {
   if (!words?.length) return children;
@@ -14,7 +14,7 @@ export function withDisplayWords(children: ReactNode, words: readonly string[] |
       if (parts.length === 1) return node;
       return parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className={`${tuyaText} text-[1.35em] normal-case leading-none`}>
+          <span key={i} className={`${tuyaText} uppercase`}>
             {part}
           </span>
         ) : (
