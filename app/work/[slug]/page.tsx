@@ -164,8 +164,19 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           rows={[
             { label: "Project", values: formatCounter(index + 1, total) },
             { label: "Disciplines", values: p.role.split(/,\s*/) },
-            // Index of the book's layers (the project's display words), each linking to its section.
-            ...(words?.length
+            // Index: the project's own list, or its display words (in Tuya), each linking to its section.
+            ...(p.index?.length
+              ? [
+                  {
+                    label: "Index",
+                    values: p.index.map((it) => (
+                      <a key={it.label} href={`#${sectionId(it.section)}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+                        {it.label}
+                      </a>
+                    )),
+                  },
+                ]
+              : words?.length
               ? [
                   {
                     label: "Index",

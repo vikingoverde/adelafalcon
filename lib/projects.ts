@@ -73,6 +73,8 @@ export type ProjectFrontmatter = {
   laptops?: LaptopSlide[];
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
   reel?: (GalleryItem & { fit?: "contain" })[];
+  /** Index row in the credits: each label links to the section with that heading. */
+  index?: { label: string; section: string }[];
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -166,6 +168,12 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
+    index: Array.isArray(data.index)
+      ? (data.index as Record<string, unknown>[]).map((r, i) => {
+          if (typeof r.label !== "string" || typeof r.section !== "string") fail(file, `index[${i}] needs a label and a section`);
+          return { label: r.label, section: r.section };
+        })
+      : undefined,
     coverCutout: data.coverCutout === true,
     laptops: Array.isArray(data.laptops)
       ? (data.laptops as Record<string, unknown>[]).map((l) => {
