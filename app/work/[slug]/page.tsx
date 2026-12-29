@@ -163,7 +163,20 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           axis={coverIsPortrait ? "42%" : "22%"}
           rows={[
             { label: "Project", values: formatCounter(index + 1, total) },
-            { label: "Disciplines", values: p.role.split(/,\s*/) },
+            {
+              label: "Disciplines",
+              // A discipline mapped in `disciplineLinks` links down to its section.
+              values: p.role.split(/,\s*/).map((d) => {
+                const target = p.disciplineLinks?.[d];
+                return target ? (
+                  <a key={d} href={`#${sectionId(target)}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+                    {d}
+                  </a>
+                ) : (
+                  d
+                );
+              }),
+            },
             // Index: the project's own list, or its display words (in Tuya), each linking to its section.
             ...(p.index?.length
               ? [
