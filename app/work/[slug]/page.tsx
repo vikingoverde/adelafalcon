@@ -92,6 +92,17 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     },
     /** Live specimen of Adela's typeface Tuya, with a type-tester. */
     Specimen: () => <TypeSpecimen />,
+    /** A fold-out block, closed by default: <Details summary="Responsibilities">…</Details>. */
+    Details: ({ summary, children }: { summary?: string; children?: ReactNode }) => (
+      <details className="group max-w-[58ch] md:col-start-2">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-micro uppercase underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="group-open:hidden">(+)</span>
+          <span aria-hidden="true" className="hidden group-open:inline">(−)</span>
+          {summary ?? "More"}
+        </summary>
+        <div className="mt-4 [&>*]:md:col-start-auto">{children}</div>
+      </details>
+    ),
     Palette: () => (
       <div className={`${full} grid gap-3 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5`}>
         <p className="pt-1 text-micro uppercase md:text-right">Palette</p>
