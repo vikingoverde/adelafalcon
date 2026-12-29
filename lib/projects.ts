@@ -77,6 +77,8 @@ export type ProjectFrontmatter = {
   disciplineLinks?: Record<string, string>;
   /** Index row in the credits: each label links to the section with that heading. */
   index?: { label: string; section: string }[];
+  /** "body": show the summary as normal body text from the left edge instead of the large capitals. */
+  summaryStyle?: "body";
   /** Set the project's title in Adela's typeface Tuya (black capitals). */
   titleInTuya?: boolean;
   /** Words set in Adela's typeface Tuya wherever they appear on the page, e.g. [Preludio, Interludio, Coda]. */
@@ -170,6 +172,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     order: typeof data.order === "number" ? data.order : undefined,
     displayWords: Array.isArray(data.displayWords) ? data.displayWords.map(String) : undefined,
     titleInTuya: data.titleInTuya === true,
+    summaryStyle: data.summaryStyle === "body" ? "body" : undefined,
     disciplineLinks:
       data.disciplineLinks && typeof data.disciplineLinks === "object"
         ? Object.fromEntries(Object.entries(data.disciplineLinks as Record<string, unknown>).map(([k, v]) => [k, String(v)]))
