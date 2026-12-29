@@ -175,12 +175,6 @@ function Caption({ slide, i, n }: { slide: LaptopSlide; i: number; n: number }) 
   );
 }
 
-/**
- * A row of laptops driven by scrolling. On desktop the stage is pinned: the first laptop slides
- * in from half off the right edge to the centre, then each next one glides into the centre in
- * turn, pausing briefly on each. Phones get a swipeable row; reduced motion gets the swipeable
- * row too and no autoplay.
- */
 /** Full-screen player for a slide's complete recording (or its screenshot). Esc or × closes it. */
 function Viewer({ slide, onClose }: { slide: LaptopSlide; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -226,93 +220,70 @@ function Viewer({ slide, onClose }: { slide: LaptopSlide; onClose: () => void })
   );
 }
 
+/**
+ * A row of laptops or tablets that moves only when the visitor slides it: swipe or trackpad
+ * sideways, arrow keys, or the Previous / Next buttons. Each device snaps to the centre.
+ * Reduced motion: no autoplay and no smooth scrolling.
+ */
 export function LaptopSlider({ slides, device = "laptop" }: { slides: LaptopSlide[]; device?: Device }) {
   const Screen = device === "tablet" ? Tablet : Laptop;
   const [open, setOpen] = useState<number | null>(null);
   const closeViewer = useCallback(() => setOpen(null), []);
-  const wrap = useRef<HTMLDivElement>(null);
-  const [p, setP] = useState(0);
+  const row = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
   const [reduce, setReduce] = useState(false);
-  const [vw, setVw] = useState(1440);
   const n = slides.length;
 
   useEffect(() => {
     setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const el = row.current;
+    if (!el) return;
     let frame = 0;
+    // The active slide is the one whose centre is nearest the row's centre.
     const update = () => {
       frame = 0;
-      setVw(window.innerWidth);
-      const el = wrap.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const travel = r.height - window.innerHeight;
-      setP(travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1);
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      let best = 0;
+      let dist = Infinity;
+      Array.from(el.children).forEach((c, i) => {
+        const li = c as HTMLElement;
+        const d = Math.abs(li.offsetLeft + li.offsetWidth / 2 - mid);
+        if (d < dist) [best, dist] = [i, d];
+      });
+      setActive(best);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      el.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
   }, []);
 
-  // Geometry (px): laptop width, gap, and how far right the first one starts.
-  const w = device === "tablet" ? Math.min(vw * 0.5, 720) : Math.min(vw * 0.6, 864);
-  const gap = w * 0.22;
-  const start = w * 0.56;
-  // n segments: slide in, then one per following laptop. Each moves for 70% of its share, then rests.
-  const segs = n;
-  const pos = (() => {
-    const x = Math.min(0.9999, p) * segs;
-    const k = Math.floor(x);
-    const f = x - k;
-    const m = Math.min(1, f / 0.7);
-    const e = 1 - Math.pow(1 - m, 3);
-    return k + e; // 0 = first laptop at start, 1 = first centred, 2 = second centred, ...
-  })();
-  const offset = pos <= 1 ? start * (1 - pos) : -(pos - 1) * (w + gap);
-  const scale = 0.94 + 0.06 * Math.min(1, pos);
+  const go = (i: number) => {
+    const el = row.current;
+    const li = el?.children[Math.max(0, Math.min(n - 1, i))] as HTMLElement | undefined;
+    if (!el || !li) return;
+    el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  // Device width: laptops a little larger than tablets, capped on wide screens.
+  const width = device === "tablet" ? "w-[86vw] md:w-[min(50vw,720px)]" : "w-[86vw] md:w-[min(60vw,864px)]";
+  const edge = device === "tablet" ? "px-[7vw] md:px-[calc(50vw-min(25vw,360px))]" : "px-[7vw] md:px-[calc(50vw-min(30vw,432px))]";
 
   return (
-    <>
-      {/* Desktop: pinned stage */}
-      {!reduce && (
-        <div ref={wrap} className="relative ml-[calc(50%-50vw)] hidden w-screen md:block" style={{ height: `${100 + n * 70}vh` }}>
-          <div className="sticky top-0 flex h-screen items-center overflow-x-clip pt-12">
-            <div
-              className="flex items-start will-change-transform"
-              style={{
-                gap,
-                paddingLeft: `calc(50vw - ${w / 2}px)`,
-                transform: `translateX(${offset}px) scale(${scale})`,
-                transformOrigin: `calc(50vw) center`,
-              }}
-            >
-              {slides.map((s, i) => (
-                <figure key={i} style={{ width: w }} className="shrink-0">
-                  <Clickable slide={s} onOpen={() => setOpen(i)}>
-                    <Screen slide={s} play />
-                  </Clickable>
-                  <Caption slide={s} i={i} n={n} />
-                </figure>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-      {/* Phones (and reduced motion on desktop): swipeable row */}
+    <div className="relative ml-[calc(50%-50vw)] w-screen py-6 md:py-10">
       <ul
+        ref={row}
         tabIndex={0}
-        aria-label={device === "tablet" ? "Videos, swipe sideways" : "Screen recordings, swipe sideways"}
-        className={`no-scrollbar -mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[7vw] pb-2 ${reduce ? "" : "md:hidden"}`}
+        aria-label={device === "tablet" ? "Videos, slide sideways" : "Screen recordings, slide sideways"}
+        className={`no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 md:gap-[8vw] ${edge}`}
       >
         {slides.map((s, i) => (
-          <li key={i} className="w-[86vw] shrink-0 snap-center md:w-[60vw]">
+          <li key={i} className={`${width} shrink-0 snap-center`}>
             <figure>
               <Clickable slide={s} onOpen={() => setOpen(i)}>
                 <Screen slide={s} play={!reduce} />
@@ -322,7 +293,27 @@ export function LaptopSlider({ slides, device = "laptop" }: { slides: LaptopSlid
           </li>
         ))}
       </ul>
+      {n > 1 && (
+        <div className="mt-5 flex items-center justify-center gap-8 text-micro uppercase text-red">
+          <button
+            type="button"
+            onClick={() => go(active - 1)}
+            disabled={active === 0}
+            className="underline-offset-4 hover:underline disabled:opacity-30 disabled:hover:no-underline"
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            onClick={() => go(active + 1)}
+            disabled={active === n - 1}
+            className="underline-offset-4 hover:underline disabled:opacity-30 disabled:hover:no-underline"
+          >
+            Next →
+          </button>
+        </div>
+      )}
       {open !== null && slides[open] && <Viewer slide={slides[open]!} onClose={closeViewer} />}
-    </>
+    </div>
   );
 }

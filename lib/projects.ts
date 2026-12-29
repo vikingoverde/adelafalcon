@@ -69,7 +69,7 @@ export type ProjectFrontmatter = {
   order?: number;
   /** The cover is a cut-out with a transparent background: always shown whole. */
   coverCutout?: boolean;
-  /** Laptops (screen recordings) shown in a scroll-driven slider at the top of the page. */
+  /** Laptops (screen recordings) in a slider the visitor moves sideways: <Laptops />. */
   laptops?: LaptopSlide[];
   /** Tablets (videos) in the same kind of slider, placed with <Tablets />. */
   tablets?: LaptopSlide[];
