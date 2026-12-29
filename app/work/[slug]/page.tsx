@@ -244,7 +244,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
       </div>
 
       <div className="mt-16 grid grid-cols-1 gap-y-4 md:mt-24 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5 md:gap-y-7">
-        {p.summaryStyle === "body" ? (
+        {p.summaryStyle === "hidden" ? null : p.summaryStyle === "body" ? (
           // Plain body-size intro, starting at the left edge of the section labels.
           <AlignWith target={sectionId(p.body.match(/^## (.+)$/m)?.[1] ?? "")} className="md:col-span-2 md:col-start-1">
             <p className="max-w-[62ch] text-body font-normal">{p.summary}</p>
