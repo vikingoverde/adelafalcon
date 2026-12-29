@@ -103,6 +103,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         <div className="mt-4 [&>*]:md:col-start-auto">{children}</div>
       </details>
     ),
+    /** The project's laptop slider (frontmatter `laptops`), placed inside a section: <Laptops />. */
+    Laptops: () =>
+      p.laptops?.length ? (
+        <div className="md:col-span-2">
+          <LaptopSlider slides={p.laptops} />
+        </div>
+      ) : null,
     Palette: () => (
       <div className={`${full} grid gap-3 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5`}>
         <p className="pt-1 text-micro uppercase md:text-right">Palette</p>
@@ -217,10 +224,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           ]}
         />
 
+        {!laptop && (
         <div className={coverIsPortrait ? "mt-16 md:mt-16" : "mt-16 md:mt-24"}>
-          {laptop ? (
-            <LaptopSlider slides={p.laptops!} />
-          ) : (
           <div
             className={coverIsPortrait ? "mx-auto md:mx-0" : "mx-auto"}
             style={{ maxWidth: coverIsPortrait ? `min(100%, calc(85vh * ${coverRatio.toFixed(4)})${p.coverCutout ? ", 34rem" : ""})` : undefined }}
@@ -233,8 +238,8 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
               cutout={p.coverCutout}
             />
           </div>
-          )}
         </div>
+        )}
       </div>
 
       <div className="mt-16 grid grid-cols-1 gap-y-4 md:mt-24 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5 md:gap-y-7">
