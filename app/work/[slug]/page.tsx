@@ -111,6 +111,13 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
           <LaptopSlider slides={p.laptops} />
         </div>
       ) : null,
+    /** The project's tablet slider (frontmatter `tablets`): <Tablets />. */
+    Tablets: () =>
+      p.tablets?.length ? (
+        <div className="md:col-span-2">
+          <LaptopSlider slides={p.tablets} device="tablet" />
+        </div>
+      ) : null,
     Palette: () => (
       <div className={`${full} grid gap-3 md:grid-cols-[30%_minmax(0,1fr)] md:gap-x-5`}>
         <p className="pt-1 text-micro uppercase md:text-right">Palette</p>

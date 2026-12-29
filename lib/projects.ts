@@ -71,6 +71,8 @@ export type ProjectFrontmatter = {
   coverCutout?: boolean;
   /** Laptops (screen recordings) shown in a scroll-driven slider at the top of the page. */
   laptops?: LaptopSlide[];
+  /** Tablets (videos) in the same kind of slider, placed with <Tablets />. */
+  tablets?: LaptopSlide[];
   /** Images for the home page reel, in order. Defaults to the cover and gallery. */
   reel?: (GalleryItem & { fit?: "contain" })[];
   /** Discipline → section heading it links to from the credits, e.g. { "Content creation": "Corporate comms" }. */
@@ -184,12 +186,8 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
         })
       : undefined,
     coverCutout: data.coverCutout === true,
-    laptops: Array.isArray(data.laptops)
-      ? (data.laptops as Record<string, unknown>[]).map((l) => {
-          const s = (k: string) => (typeof l[k] === "string" ? (l[k] as string) : undefined);
-          return { video: s("video"), poster: s("poster"), url: s("url"), tab: s("tab"), caption: s("caption"), alt: s("alt"), full: s("full"), image: s("image") };
-        })
-      : undefined,
+    laptops: slides(data.laptops),
+    tablets: slides(data.tablets),
     reel: Array.isArray(data.reel)
       ? (data.reel as Record<string, unknown>[]).map((r, i) => {
           if (typeof r.src !== "string") fail(file, `reel[${i}].src is missing`);
@@ -289,3 +287,12 @@ export function toCard(p: Project, galleryCount = 3): ProjectCard {
 }
 
 export { sectionId } from "./section-id";
+
+/** Parses a `laptops` / `tablets` list from the frontmatter. */
+function slides(v: unknown): LaptopSlide[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  return (v as Record<string, unknown>[]).map((l) => {
+    const s = (k: string) => (typeof l[k] === "string" ? (l[k] as string) : undefined);
+    return { video: s("video"), poster: s("poster"), url: s("url"), tab: s("tab"), caption: s("caption"), alt: s("alt"), full: s("full"), image: s("image"), bg: s("bg") };
+  });
+}

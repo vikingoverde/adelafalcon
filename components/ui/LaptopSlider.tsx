@@ -18,7 +18,11 @@ export type LaptopSlide = {
   full?: string;
   /** A still screenshot for the screen, when there is no video. */
   image?: string;
+  /** Tablets only: screen colour around a video that doesn't fill it (default black). */
+  bg?: string;
 };
+
+export type Device = "laptop" | "tablet";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -105,6 +109,47 @@ function Laptop({ slide, play }: { slide: LaptopSlide; play: boolean }) {
   );
 }
 
+/**
+ * An iPad-style tablet in landscape, drawn in CSS: aluminium rim, even black bezel, camera on the
+ * long edge. The video is shown whole (letterboxed on the slide's `bg` colour).
+ */
+function Tablet({ slide, play }: { slide: LaptopSlide; play: boolean }) {
+  return (
+    <div className="relative">
+      <div className="rounded-[clamp(14px,2.6vw,38px)] bg-[linear-gradient(145deg,#e4e4e6_0%,#b9b9bd_45%,#d6d6d9_100%)] p-[0.45%] shadow-[0_18px_40px_-18px_rgba(30,30,28,0.45),inset_0_1px_0_rgba(255,255,255,0.7)]">
+        <div className="relative rounded-[clamp(13px,2.45vw,36px)] bg-[#0b0b0c] p-[2.6%]">
+          <span className="absolute left-1/2 top-[1.05%] h-[clamp(3px,0.35vw,6px)] w-[clamp(3px,0.35vw,6px)] -translate-x-1/2 rounded-full bg-[#1d2430] shadow-[inset_0_0_1px_rgba(120,150,200,0.8)]" />
+          <div className="relative aspect-[1180/820] overflow-hidden rounded-[clamp(5px,0.9vw,14px)]" style={{ background: slide.bg ?? "#000" }}>
+            {slide.video ? (
+              <video
+                className="absolute inset-0 h-full w-full object-contain"
+                src={slide.video}
+                poster={slide.poster}
+                aria-label={slide.alt}
+                muted
+                loop
+                playsInline
+                autoPlay={play}
+                preload="metadata"
+              />
+            ) : slide.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- static screenshot inside a drawn frame
+              <img src={slide.image} alt={slide.alt ?? ""} className="absolute inset-0 h-full w-full object-contain" />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-paper-deep">
+                <span className="text-micro uppercase text-red">(Video to come)</span>
+              </div>
+            )}
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0)_40%)]" />
+          </div>
+        </div>
+      </div>
+      {/* Contact shadow */}
+      <div className="mx-auto mt-1 h-[clamp(10px,1.6vw,24px)] w-[86%] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(30,30,28,0.22),rgba(30,30,28,0)_70%)] blur-[2px]" />
+    </div>
+  );
+}
+
 /** Makes a laptop a button when it has a full video or screenshot to open. */
 function Clickable({ slide, onOpen, children }: { slide: LaptopSlide; onOpen: () => void; children: ReactNode }) {
   if (!slide.full && !slide.image) return <>{children}</>;
@@ -170,7 +215,7 @@ function Viewer({ slide, onClose }: { slide: LaptopSlide; onClose: () => void })
       </button>
       <div className="w-full max-w-[1400px]" onClick={(e) => e.stopPropagation()}>
         {slide.full ? (
-          <video src={slide.full} poster={slide.poster} aria-label={slide.alt} controls autoPlay muted playsInline className="max-h-[80vh] w-full bg-black" />
+          <video src={slide.full} poster={slide.poster} aria-label={slide.alt} controls autoPlay playsInline className="max-h-[80vh] w-full bg-black" />
         ) : slide.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- full-size screenshot
           <img src={slide.image} alt={slide.alt ?? ""} className="max-h-[80vh] w-full object-contain" />
@@ -181,7 +226,8 @@ function Viewer({ slide, onClose }: { slide: LaptopSlide; onClose: () => void })
   );
 }
 
-export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
+export function LaptopSlider({ slides, device = "laptop" }: { slides: LaptopSlide[]; device?: Device }) {
+  const Screen = device === "tablet" ? Tablet : Laptop;
   const [open, setOpen] = useState<number | null>(null);
   const closeViewer = useCallback(() => setOpen(null), []);
   const wrap = useRef<HTMLDivElement>(null);
@@ -216,7 +262,7 @@ export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
   }, []);
 
   // Geometry (px): laptop width, gap, and how far right the first one starts.
-  const w = Math.min(vw * 0.6, 864);
+  const w = device === "tablet" ? Math.min(vw * 0.5, 720) : Math.min(vw * 0.6, 864);
   const gap = w * 0.22;
   const start = w * 0.56;
   // n segments: slide in, then one per following laptop. Each moves for 70% of its share, then rests.
@@ -250,7 +296,7 @@ export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
               {slides.map((s, i) => (
                 <figure key={i} style={{ width: w }} className="shrink-0">
                   <Clickable slide={s} onOpen={() => setOpen(i)}>
-                    <Laptop slide={s} play />
+                    <Screen slide={s} play />
                   </Clickable>
                   <Caption slide={s} i={i} n={n} />
                 </figure>
@@ -262,14 +308,14 @@ export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
       {/* Phones (and reduced motion on desktop): swipeable row */}
       <ul
         tabIndex={0}
-        aria-label="Screen recordings, swipe sideways"
+        aria-label={device === "tablet" ? "Videos, swipe sideways" : "Screen recordings, swipe sideways"}
         className={`no-scrollbar -mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[7vw] pb-2 ${reduce ? "" : "md:hidden"}`}
       >
         {slides.map((s, i) => (
           <li key={i} className="w-[86vw] shrink-0 snap-center md:w-[60vw]">
             <figure>
               <Clickable slide={s} onOpen={() => setOpen(i)}>
-                <Laptop slide={s} play={!reduce} />
+                <Screen slide={s} play={!reduce} />
               </Clickable>
               <Caption slide={s} i={i} n={n} />
             </figure>
