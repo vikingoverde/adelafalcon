@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type LaptopSlide = {
   /** Looping screen recording (.mp4). Leave out for a "video to come" screen. */
@@ -14,6 +14,10 @@ export type LaptopSlide = {
   caption?: string;
   /** Description of the recording for screen readers. */
   alt?: string;
+  /** The complete recording, opened when the laptop is clicked. */
+  full?: string;
+  /** A still screenshot for the screen, when there is no video. */
+  image?: string;
 };
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -63,7 +67,10 @@ function Laptop({ slide, play }: { slide: LaptopSlide; play: boolean }) {
           <div className="relative overflow-hidden rounded-[2px] bg-white [container-type:inline-size]">
             <BrowserBar url={slide.url ?? "hugoboss.com"} tab={slide.tab ?? "HUGO BOSS | Official Online Shop"} />
             <div className="relative aspect-[1280/592] bg-black">
-              {slide.video ? (
+              {!slide.video && slide.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- static screenshot inside a drawn frame
+                <img src={slide.image} alt={slide.alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-top" />
+              ) : slide.video ? (
                 <video
                   className="absolute inset-0 h-full w-full object-cover"
                   src={slide.video}
@@ -98,10 +105,27 @@ function Laptop({ slide, play }: { slide: LaptopSlide; play: boolean }) {
   );
 }
 
+/** Makes a laptop a button when it has a full video or screenshot to open. */
+function Clickable({ slide, onOpen, children }: { slide: LaptopSlide; onOpen: () => void; children: ReactNode }) {
+  if (!slide.full && !slide.image) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${slide.full ? "Play full video" : "View"}: ${slide.caption ?? "screen recording"}`}
+      data-cursor="view"
+      className="block w-full cursor-pointer text-left transition-transform duration-300 hover:-translate-y-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-red"
+    >
+      {children}
+    </button>
+  );
+}
+
 function Caption({ slide, i, n }: { slide: LaptopSlide; i: number; n: number }) {
   return (
     <figcaption className="mt-3 text-center text-micro uppercase text-red">
       ({pad2(i + 1)} / {pad2(n)}){slide.caption ? ` ${slide.caption}` : ""}
+      {(slide.full || slide.image) && <span className="ml-2 underline underline-offset-4">{slide.full ? "▶ Full video" : "View"}</span>}
     </figcaption>
   );
 }
@@ -112,7 +136,54 @@ function Caption({ slide, i, n }: { slide: LaptopSlide; i: number; n: number }) 
  * turn, pausing briefly on each. Phones get a swipeable row; reduced motion gets the swipeable
  * row too and no autoplay.
  */
+/** Full-screen player for a slide's complete recording (or its screenshot). Esc or × closes it. */
+function Viewer({ slide, onClose }: { slide: LaptopSlide; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      prev?.focus();
+    };
+  }, [onClose]);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={slide.caption ?? "Video"}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[rgba(17,17,17,0.92)] p-4 md:p-10"
+      onClick={onClose}
+    >
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="absolute right-4 top-4 text-nav uppercase text-paper underline-offset-4 hover:underline md:right-8 md:top-6"
+      >
+        Close ×
+      </button>
+      <div className="w-full max-w-[1400px]" onClick={(e) => e.stopPropagation()}>
+        {slide.full ? (
+          <video src={slide.full} poster={slide.poster} aria-label={slide.alt} controls autoPlay muted playsInline className="max-h-[80vh] w-full bg-black" />
+        ) : slide.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- full-size screenshot
+          <img src={slide.image} alt={slide.alt ?? ""} className="max-h-[80vh] w-full object-contain" />
+        ) : null}
+        {slide.caption && <p className="mt-3 text-micro uppercase text-paper">{slide.caption}</p>}
+      </div>
+    </div>
+  );
+}
+
 export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setOpen(null), []);
   const wrap = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
   const [reduce, setReduce] = useState(false);
@@ -178,7 +249,9 @@ export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
             >
               {slides.map((s, i) => (
                 <figure key={i} style={{ width: w }} className="shrink-0">
-                  <Laptop slide={s} play />
+                  <Clickable slide={s} onOpen={() => setOpen(i)}>
+                    <Laptop slide={s} play />
+                  </Clickable>
                   <Caption slide={s} i={i} n={n} />
                 </figure>
               ))}
@@ -195,12 +268,15 @@ export function LaptopSlider({ slides }: { slides: LaptopSlide[] }) {
         {slides.map((s, i) => (
           <li key={i} className="w-[86vw] shrink-0 snap-center md:w-[60vw]">
             <figure>
-              <Laptop slide={s} play={!reduce} />
+              <Clickable slide={s} onOpen={() => setOpen(i)}>
+                <Laptop slide={s} play={!reduce} />
+              </Clickable>
               <Caption slide={s} i={i} n={n} />
             </figure>
           </li>
         ))}
       </ul>
+      {open !== null && slides[open] && <Viewer slide={slides[open]!} onClose={closeViewer} />}
     </>
   );
 }

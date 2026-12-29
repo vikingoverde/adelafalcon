@@ -187,7 +187,7 @@ function parseFrontmatter(file: string, data: Record<string, unknown>): ProjectF
     laptops: Array.isArray(data.laptops)
       ? (data.laptops as Record<string, unknown>[]).map((l) => {
           const s = (k: string) => (typeof l[k] === "string" ? (l[k] as string) : undefined);
-          return { video: s("video"), poster: s("poster"), url: s("url"), tab: s("tab"), caption: s("caption"), alt: s("alt") };
+          return { video: s("video"), poster: s("poster"), url: s("url"), tab: s("tab"), caption: s("caption"), alt: s("alt"), full: s("full"), image: s("image") };
         })
       : undefined,
     reel: Array.isArray(data.reel)
